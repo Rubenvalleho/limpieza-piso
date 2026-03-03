@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Limpieza del Piso</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f1117;color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;padding:28px 16px 48px}
+header{text-align:center;margin-bottom:8px}
+h1{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#818cf8,#c084fc,#fb7185);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.month-title{text-align:center;font-size:1.35rem;font-weight:600;color:#cbd5e1;margin:6px 0 20px}
+.nav-buttons{display:flex;justify-content:center;gap:12px;margin-bottom:22px}
+.nav-btn{background:#1e2130;border:1px solid #2d3352;color:#818cf8;border-radius:12px;padding:10px 24px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:130px;transition:background .2s}
+.nav-btn .arrow{font-size:1rem}.nav-btn .nav-label{font-size:.82rem;color:#94a3b8}
+.nav-btn:hover{background:#262b40;border-color:#6366f1}
+.legend{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:.83rem;color:#94a3b8}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.calendar-wrapper{max-width:520px;margin:0 auto;background:#161925;border:1px solid #2a2f4a;border-radius:20px;overflow:hidden}
+.day-headers{display:grid;grid-template-columns:repeat(7,1fr);background:#1e2235;border-bottom:1px solid #2a2f4a}
+.day-header{text-align:center;padding:12px 4px;font-size:.78rem;font-weight:700;color:#6366f1;letter-spacing:.04em}
+.week-block{border-bottom:1px solid #1f2440}.week-block:last-child{border-bottom:none}
+.week-block.current-week .days-row{background:#1a1d2f}
+.days-row{display:grid;grid-template-columns:repeat(7,1fr);background:#161925}
+.day-cell{text-align:center;padding:10px 4px;font-size:.88rem;color:#3a4060}
+.day-cell.in-month{color:#cbd5e1}
+.today-dot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#6366f1;color:white;border-radius:50%;font-weight:700;font-size:.88rem}
+.week-assignments{padding:8px 16px 12px;display:flex;flex-direction:column;border-top:1px solid #1e2235;background:#13161f}
+.assignment-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1b1f30;font-size:.92rem}
+.assignment-row:last-child{border-bottom:none}
+.dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.zone-label{font-weight:600;min-width:80px;color:#e2e8f0}
+.color-carlos{background:#60a5fa}.color-dani{background:#34d399}.color-ruben{background:#f472b6}
+.text-carlos{color:#60a5fa}.text-dani{color:#34d399}.text-ruben{color:#f472b6}
+</style>
+</head>
+<body>
+<header><h1>&#x1F9F9; Limpieza del Piso</h1></header>
+<div class="month-title" id="mt"></div>
+<div class="nav-buttons">
+  <button class="nav-btn" id="pb"><span class="arrow">&#8592;</span><span class="nav-label" id="pl"></span></button>
+  <button class="nav-btn" id="nb"><span class="arrow">&#8594;</span><span class="nav-label" id="nl"></span></button>
+</div>
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>Carlos</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#34d399"></div>Dani</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>Rub&eacute;n</div>
+</div>
+<div class="calendar-wrapper">
+  <div class="day-headers">
+    <div class="day-header">L</div><div class="day-header">M</div><div class="day-header">X</div>
+    <div class="day-header">J</div><div class="day-header">V</div><div class="day-header">S</div><div class="day-header">D</div>
+  </div>
+  <div id="cb"></div>
+</div>
+<script>
+const P=['Carlos','Dani','Rub\u00e9n'],PC={'Carlos':'carlos','Dani':'dani','Rub\u00e9n':'ruben'};
+const Z=[{n:'Ba\u00f1o',i:'\uD83D\uDEC0'},{n:'Cocina',i:'\uD83C\uDF73'},{n:'Sal\u00f3n',i:'\uD83D\uDECB\uFE0F'}];
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const today=new Date();today.setHours(0,0,0,0);
+function gM(d){const x=new Date(d),dy=x.getDay();x.setDate(x.getDate()-(dy===0?6:dy-1));x.setHours(0,0,0,0);return x;}
+const ref=gM(today);
+function assign(mon){const df=Math.round((mon-ref)/(7*86400000)),r=((df%3)+3)%3;return Z.map((z,i)=>({z,p:P[(i+r)%3]}));}
+let vY=today.getFullYear(),vM=today.getMonth();
+function render(){
+  const body=document.getElementById('cb');body.innerHTML='';
+  document.getElementById('mt').textContent=MES[vM]+' '+vY;
+  const pM=vM?vM-1:11,pY=vM?vY:vY-1,nM=vM<11?vM+1:0,nY=vM<11?vY:vY+1;
+  document.getElementById('pl').textContent=MES[pM]+' '+pY;
+  document.getElementById('nl').textContent=MES[nM]+' '+nY;
+  let ws=gM(new Date(vY,vM,1));
+  const last=new Date(vY,vM+1,0),cur=gM(today);
+  while(ws<=last){
+    const ic=ws.getTime()===cur.getTime(),as=assign(ws);
+    const wb=document.createElement('div');wb.className='week-block'+(ic?' current-week':'');
+    const dr=document.createElement('div');dr.className='days-row';
+    for(let d=0;d<7;d++){
+      const dt=new Date(ws);dt.setDate(dt.getDate()+d);
+      const im=dt.getMonth()===vM,it=dt.getTime()===today.getTime();
+      const c=document.createElement('div');c.className='day-cell'+(im?' in-month':'');
+      c.innerHTML=it?'<span class="today-dot">'+dt.getDate()+'</span>':dt.getDate();
+      dr.appendChild(c);
+    }
+    wb.appendChild(dr);
+    const wa=document.createElement('div');wa.className='week-assignments';
+    as.forEach(({z,p})=>{
+      const row=document.createElement('div');row.className='assignment-row';
+      const pc=PC[p];
+      row.innerHTML='<div class="dot color-'+pc+'"></div><span class="zone-label">'+z.i+' '+z.n+'</span><span class="text-'+pc+'">('+p+')</span>';
+      wa.appendChild(row);
+    });
+    wb.appendChild(wa);body.appendChild(wb);
+    ws=new Date(ws);ws.setDate(ws.getDate()+7);
+  }
+}
+document.getElementById('pb').onclick=()=>{vM--;if(vM<0){vM=11;vY--;}render();};
+document.getElementById('nb').onclick=()=>{vM++;if(vM>11){vM=0;vY++;}render();};
+render();
+</script>
+</body>
+</html>
