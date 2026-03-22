@@ -60,7 +60,9 @@ const Z=[{n:'Ba\u00f1o',i:'\uD83D\uDEC0'},{n:'Cocina',i:'\uD83C\uDF73'},{n:'Sal\
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const today=new Date();today.setHours(0,0,0,0);
 function gM(d){const x=new Date(d),dy=x.getDay();x.setDate(x.getDate()-(dy===0?6:dy-1));x.setHours(0,0,0,0);return x;}
-const ref=gM(today);
+// Fecha fija de referencia (lunes 17-mar-2026): la rotación siempre se calcula desde aquí
+// Semana del 17-mar: Carlos=Baño, Dani=Cocina, Rubén=Salón
+const ref=new Date(2026,2,17,0,0,0,0);
 function assign(mon){const df=Math.round((mon-ref)/(7*86400000)),r=((df%3)+3)%3;return Z.map((z,i)=>({z,p:P[(i+r)%3]}));}
 let vY=today.getFullYear(),vM=today.getMonth();
 function render(){
